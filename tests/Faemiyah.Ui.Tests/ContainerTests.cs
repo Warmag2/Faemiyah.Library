@@ -94,6 +94,22 @@ public class ContainerTests : ComponentTestBase
         closed.Should().Be(1);
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void Modal_PrimaryDisabled_DisablesOnlyPrimaryButton(bool primaryDisabled)
+    {
+        // Act
+        var cut = Context.Render<ContainerModal>(ps => ps
+            .Add(p => p.PrimaryDisabled, primaryDisabled)
+            .Add(p => p.OnPrimary, () => { })
+            .Add(p => p.OnClose, () => { }));
+
+        // Assert
+        var buttons = cut.FindAll(".fui-modal-footer button");
+        buttons[0].HasAttribute("disabled").Should().Be(primaryDisabled);
+        buttons[1].HasAttribute("disabled").Should().BeFalse();
+    }
+
     [TestCase("a", "a", true, true)]
     [TestCase("a", "b", true, false)]
     [TestCase("a", "a", false, false)]

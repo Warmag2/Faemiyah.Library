@@ -14,7 +14,7 @@
         @if (OnPrimary.HasDelegate)
         {
             <div class="fui-modal-footer">
-                <button type="button" class="fui-button" @onclick="OnPrimary">@PrimaryText</button>
+                <button type="button" class="fui-button" disabled="@PrimaryDisabled" @onclick="OnPrimary">@PrimaryText</button>
                 <button type="button" class="fui-button" @onclick="OnClose">@CancelText</button>
             </div>
         }
@@ -51,6 +51,12 @@
     /// </summary>
     [Parameter]
     public EventCallback OnPrimary { get; set; }
+
+    /// <summary>
+    /// Whether the primary button is disabled, for example until the required inputs are filled.
+    /// </summary>
+    [Parameter]
+    public bool PrimaryDisabled { get; set; }
 
     /// <summary>
     /// Invoked by the close and cancel buttons.
