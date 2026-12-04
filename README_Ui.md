@@ -29,7 +29,7 @@ The JavaScript (`Faemiyah.Ui.lib.module.js`) is a Blazor JavaScript initializer 
 | `ContainerAccordion` | Collapsible section with a header button. |
 | `ContainerExpander` | Switches between two contents with a corner button. |
 | `ContainerModal` | Modal dialog. The footer with primary and cancel buttons appears when `OnPrimary` is set. |
-| `ContainerReorderableList<TItem>` | Drag-and-drop reordering of an `IList<TItem>`, in place. Optional drag handle. |
+| `ContainerReorderableList<TItem>` | Drag-and-drop reordering of an `IList<TItem>`, in place. Optional drag handle. Set `ItemKey` to preserve item state across reorders and removals. |
 | `ContainerTabSelector`, `ContainerTabItem`, `ContainerTabButton`, `ContainerTab` | Tab row with selectable tabs (`ContainerTabItem`) and command buttons (`ContainerTabButton`), plus tab content (`ContainerTab`). Any tab can be right-aligned with `AlignRight`. A `Disabled` tab is muted but can still be selected; when selected it has both `fui-active` and `fui-disabled`. The parent owns the selected tab. |
 | `FormCheckbox` | Styled checkbox. |
 | `FormToggle` | Checkbox styled as a toggle button. |

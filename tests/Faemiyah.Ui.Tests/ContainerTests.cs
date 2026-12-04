@@ -303,4 +303,35 @@ public class ContainerReorderableListTests : ComponentTestBase
 
         items.Should().Equal("b", "a");
     }
+
+    [Test]
+    public void WithItemKey_MovedItemKeepsItsComponentInstance()
+    {
+        // Arrange
+        var items = new List<string> { "a", "b", "c" };
+        var cut = Context.Render<ContainerReorderableList<string>>(ps => ps
+            .Add(p => p.Items, items)
+            .Add(p => p.ItemKey, item => item)
+            .Add(p => p.ItemTemplate, item => b =>
+            {
+                b.OpenComponent<KeyProbe>(0);
+                b.AddAttribute(1, nameof(KeyProbe.Value), item);
+                b.CloseComponent();
+            }));
+        var probeA = cut.FindComponents<KeyProbe>()[0].Instance;
+        cut.FindAll(".fui-reorderable-item")[0].DragStart();
+
+        // Act
+        cut.Find(".fui-reorderable-sentinel").Drop();
+
+        // Assert
+        items.Should().Equal("b", "c", "a");
+        probeA.Value.Should().Be("a");
+    }
+
+    private sealed class KeyProbe : ComponentBase
+    {
+        [Parameter]
+        public string Value { get; set; } = string.Empty;
+    }
 }

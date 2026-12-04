@@ -5,7 +5,8 @@
     @for (var i = 0; i < Items.Count; i++)
     {
         var capturedIndex = i;
-        <div class="fui-reorderable-item @(ShowDragHandle ? string.Empty : "fui-draggable") @ItemClass @(ItemClassSelector?.Invoke(Items[capturedIndex]) ?? string.Empty)"
+        <div @key="ItemKey?.Invoke(Items[capturedIndex])"
+             class="fui-reorderable-item @(ShowDragHandle ? string.Empty : "fui-draggable") @ItemClass @(ItemClassSelector?.Invoke(Items[capturedIndex]) ?? string.Empty)"
              draggable="@(ShowDragHandle ? "false" : "true")"
              @ondragstart="() => StartDrag(capturedIndex)"
              @ondragstart:stopPropagation="true"
@@ -78,6 +79,13 @@
     /// </summary>
     [Parameter]
     public Func<TItem, string>? ItemClassSelector { get; set; }
+
+    /// <summary>
+    /// Produces a unique key for a single item, so that reordering, insertion and removal preserve
+    /// the rendered state of the remaining items instead of re-rendering them positionally.
+    /// </summary>
+    [Parameter]
+    public Func<TItem, object>? ItemKey { get; set; }
 
     /// <summary>
     /// Whether items are dragged by a separate handle instead of the whole item.
