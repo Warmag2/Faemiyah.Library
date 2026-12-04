@@ -34,6 +34,7 @@
 @code
 {
     private string _selectedOption = string.Empty;
+    private TItem? _lastSelectedOption;
     private string _searchString = string.Empty;
     private bool _comboBoxItemsHidden = true;
     private bool _suppressOutOfFocus;
@@ -46,7 +47,8 @@
     public SortedDictionary<string, TItem> Options { get; set; } = [];
 
     /// <summary>
-    /// Initially selected value. Only read when the component is initialized.
+    /// The selected value. Changes from the parent are applied whenever the parameter changes, without invoking
+    /// <see cref="OnChanged"/>; a value which is not one of the options clears the text.
     /// </summary>
     [Parameter]
     public TItem? SelectedOption { get; set; }
@@ -188,13 +190,30 @@
     /// <inheritdoc />
     protected override void OnInitialized()
     {
-        var comparer = EqualityComparer<TItem>.Default;
-        var matchingOptions = Options.Where(o => comparer.Equals(o.Value, SelectedOption!)).Take(1).ToList();
+        _lastSelectedOption = SelectedOption;
+        var key = FindKey(SelectedOption);
 
-        if (matchingOptions.Count == 1)
+        if (key != null)
         {
-            SelectedOptionInternal = matchingOptions[0].Key;
+            SelectedOptionInternal = key;
             _updateTimeStamp = DateTime.MinValue;
         }
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (!EqualityComparer<TItem>.Default.Equals(SelectedOption, _lastSelectedOption))
+        {
+            _lastSelectedOption = SelectedOption;
+            _selectedOption = FindKey(SelectedOption) ?? string.Empty;
+        }
+    }
+
+    private string? FindKey(TItem? value)
+    {
+        var comparer = EqualityComparer<TItem>.Default;
+
+        return Options.Where(o => comparer.Equals(o.Value, value!)).Select(o => o.Key).FirstOrDefault();
     }
 }

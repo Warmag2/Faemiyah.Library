@@ -29,6 +29,7 @@
 @code
 {
     private int _selectedOption;
+    private int _lastNumberToDisplay;
     private bool _selectionBoxHidden = true;
     private bool _editingDirectly;
     private bool _focusPending;
@@ -50,7 +51,8 @@
     public Func<int, string>? StyleSelectorDelegate { get; set; }
 
     /// <summary>
-    /// The number to display. Also the initial value.
+    /// The number to display. Also the initial value. Changes from the parent are applied whenever the parameter changes,
+    /// without invoking the change callbacks.
     /// </summary>
     [Parameter]
     public int NumberToDisplay { get; set; }
@@ -165,7 +167,18 @@
         _options = BracketCreatorDelegate();
         _min = _options.Min(b => b.Begin);
         _max = _options.Max(b => b.End);
+        _lastNumberToDisplay = NumberToDisplay;
         SelectedOptionInternal = NumberToDisplay;
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (NumberToDisplay != _lastNumberToDisplay)
+        {
+            _lastNumberToDisplay = NumberToDisplay;
+            _selectedOption = NumberToDisplay;
+        }
     }
 
     private void SelectOptionManual(int optionToSelect)

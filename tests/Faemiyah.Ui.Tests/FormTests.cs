@@ -59,6 +59,54 @@ public class FormToggleAndCheckboxTests : ComponentTestBase
         cut.Find(".fui-toggle-radio-label").ClassList.Should().Contain("fui-disabled");
         cut.Find("input").HasAttribute("disabled").Should().BeTrue();
     }
+
+    [Test]
+    public void Toggle_ParameterChange_ShowsNewStateWithoutReportingIt()
+    {
+        // Arrange
+        var values = new List<bool>();
+        var cut = Context.Render<FormToggle>(ps => ps
+            .Add(p => p.Checked, false)
+            .Add(p => p.OnChanged, (bool v) => values.Add(v)));
+
+        // Act
+        cut.Render(ps => ps.Add(p => p.Checked, true));
+
+        // Assert
+        cut.Instance.CheckedInternal.Should().BeTrue();
+        values.Should().Equal(false);
+    }
+
+    [Test]
+    public void Toggle_RerenderWithUnchangedParameter_KeepsUserChange()
+    {
+        // Arrange
+        var cut = Context.Render<FormToggle>(ps => ps.Add(p => p.Checked, false));
+        cut.Find("input").Change(true);
+
+        // Act
+        cut.Render(ps => ps.Add(p => p.Checked, false));
+
+        // Assert
+        cut.Instance.CheckedInternal.Should().BeTrue();
+    }
+
+    [Test]
+    public void Checkbox_ParameterChange_ShowsNewStateWithoutReportingIt()
+    {
+        // Arrange
+        var values = new List<bool>();
+        var cut = Context.Render<FormCheckbox>(ps => ps
+            .Add(p => p.Checked, true)
+            .Add(p => p.OnChanged, (bool v) => values.Add(v)));
+
+        // Act
+        cut.Render(ps => ps.Add(p => p.Checked, false));
+
+        // Assert
+        cut.Instance.CheckedInternal.Should().BeFalse();
+        values.Should().Equal(true);
+    }
 }
 
 [TestFixture]
@@ -168,6 +216,24 @@ public class FormSelectTests : ComponentTestBase
 
         values.Should().Equal(1, 2);
     }
+
+    [Test]
+    public void ParameterChange_SelectsNewValueWithoutReportingIt()
+    {
+        // Arrange
+        var values = new List<int>();
+        var cut = Context.Render<FormSelect<int>>(ps => ps
+            .Add(p => p.Options, Options)
+            .Add(p => p.SelectedOption, 1)
+            .Add(p => p.OnChanged, (int v) => values.Add(v)));
+
+        // Act
+        cut.Render(ps => ps.Add(p => p.SelectedOption, 2));
+
+        // Assert
+        cut.Find("option[selected]").TextContent.Should().Be("Two");
+        values.Should().Equal(1);
+    }
 }
 
 [TestFixture]
@@ -222,6 +288,40 @@ public class FormTextTests : ComponentTestBase
 
         values.Should().Equal((string?)null);
         cut.Find("textarea").ClassList.Should().Contain("fui-error");
+    }
+
+    [Test]
+    public void Text_ParameterChange_ShowsNewTextWithoutReportingIt()
+    {
+        // Arrange
+        var values = new List<string?>();
+        var cut = Context.Render<FormText>(ps => ps
+            .Add(p => p.SelectedOption, "start")
+            .Add(p => p.OnChanged, (string? v) => values.Add(v)));
+
+        // Act
+        cut.Render(ps => ps.Add(p => p.SelectedOption, "remote"));
+
+        // Assert
+        cut.Find("input").GetAttribute("value").Should().Be("remote");
+        values.Should().Equal("start");
+    }
+
+    [Test]
+    public void TextArea_ParameterChange_ShowsNewTextWithoutReportingIt()
+    {
+        // Arrange
+        var values = new List<string?>();
+        var cut = Context.Render<FormTextArea>(ps => ps
+            .Add(p => p.Text, "start")
+            .Add(p => p.OnChanged, (string? v) => values.Add(v)));
+
+        // Act
+        cut.Render(ps => ps.Add(p => p.Text, "remote"));
+
+        // Assert
+        cut.Instance.TextInternal.Should().Be("remote");
+        values.Should().Equal("start");
     }
 
     [Test]

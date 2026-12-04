@@ -18,6 +18,7 @@
 @code
 {
     private string? _selectedOption;
+    private TItem? _lastSelectedOption;
     private DateTime _updateTimeStamp = DateTime.MinValue;
 
     /// <summary>
@@ -27,7 +28,8 @@
     public IDictionary<string, TItem> Options { get; set; } = new Dictionary<string, TItem>();
 
     /// <summary>
-    /// Initially selected value. The first option is used if this is not one of the options. Only read when the component is initialized.
+    /// The selected value. The first option is used if this is not one of the options. Changes from the parent are applied
+    /// whenever the parameter changes, without invoking <see cref="OnChanged"/>.
     /// </summary>
     [Parameter]
     public TItem? SelectedOption { get; set; }
@@ -71,10 +73,26 @@
     /// <inheritdoc />
     protected override void OnInitialized()
     {
-        var comparer = EqualityComparer<TItem>.Default;
-        var selected = Options.FirstOrDefault(o => comparer.Equals(o.Value, SelectedOption!));
-
-        SelectedOptionInternal = selected.Key ?? Options.Keys.FirstOrDefault();
+        _lastSelectedOption = SelectedOption;
+        SelectedOptionInternal = FindKey(SelectedOption);
         _updateTimeStamp = DateTime.MinValue;
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (!EqualityComparer<TItem>.Default.Equals(SelectedOption, _lastSelectedOption))
+        {
+            _lastSelectedOption = SelectedOption;
+            _selectedOption = FindKey(SelectedOption);
+        }
+    }
+
+    private string? FindKey(TItem? value)
+    {
+        var comparer = EqualityComparer<TItem>.Default;
+        var selected = Options.FirstOrDefault(o => comparer.Equals(o.Value, value!));
+
+        return selected.Key ?? Options.Keys.FirstOrDefault();
     }
 }

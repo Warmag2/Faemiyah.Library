@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using AwesomeAssertions;
 using Bunit;
 using Faemiyah.Ui.Components;
@@ -32,6 +33,21 @@ public class FormComboBoxTests : ComponentTestBase
 
         cut.Instance.SelectedOptionInternal.Should().Be("Beta");
         values.Should().Equal(3);
+    }
+
+    [Test]
+    public void ParameterChange_ShowsKeyOfNewValueWithoutReportingIt()
+    {
+        // Arrange
+        var values = new List<int>();
+        var cut = RenderComboBox(values, selected: 1);
+
+        // Act
+        cut.Render(ps => ps.Add(p => p.SelectedOption, 3));
+
+        // Assert
+        cut.Find("input").GetAttribute("value").Should().Be("Beta");
+        values.Should().Equal(1);
     }
 
     [Test]
@@ -240,6 +256,45 @@ public class FormNumberPickerTests : ComponentTestBase
     }
 
     [Test]
+    public void Picker_ParameterChange_ShowsNewValueWithoutReportingIt()
+    {
+        // Arrange
+        var values = new List<int>();
+        var cut = Context.Render<FormNumberPicker>(ps => ps
+            .Add(p => p.BracketCreatorDelegate, CreateBrackets)
+            .Add(p => p.SelectedOption, 1)
+            .Add(p => p.Min, 0)
+            .Add(p => p.Max, 5)
+            .Add(p => p.OnChanged, (int v) => values.Add(v)));
+
+        // Act
+        cut.Render(ps => ps.Add(p => p.SelectedOption, 4));
+
+        // Assert
+        cut.Find("input").GetAttribute("value").Should().Be("4");
+        values.Should().Equal(1);
+    }
+
+    [Test]
+    public void DisplayOnly_ParameterChange_UpdatesSelectionWithoutReportingIt()
+    {
+        // Arrange
+        var values = new List<int>();
+        var cut = Context.Render<FormNumberPickerDisplayOnly>(ps => ps
+            .Add(p => p.BracketCreatorDelegate, CreateBrackets)
+            .Add(p => p.NumberToDisplay, 2)
+            .Add(p => p.StyleSelectorDelegate, v => $"style-{v}")
+            .Add(p => p.OnChanged, (int v) => values.Add(v)));
+
+        // Act
+        cut.Render(ps => ps.Add(p => p.NumberToDisplay, 4));
+
+        // Assert
+        cut.Find(".fui-number-display").ClassList.Should().Contain("style-4");
+        values.Should().Equal(2);
+    }
+
+    [Test]
     public void DisplayOnly_Disabled_DoesNotEdit()
     {
         var cut = Context.Render<FormNumberPickerDisplayOnly>(ps => ps
@@ -295,6 +350,24 @@ public class FormPickSetTests : ComponentTestBase
 
         results.Should().ContainSingle().Which.Should().BeEquivalentTo([2]);
         cut.Find(".fui-pickset-item").TextContent.Should().Contain("Bob");
+    }
+
+    [Test]
+    public void ParameterChange_ShowsNewItemsWithoutReportingThem()
+    {
+        // Arrange
+        var results = new List<HashSet<int>>();
+        var cut = Context.Render<FormPickSet<int>>(ps => ps
+            .Add(p => p.Options, CreateOptions())
+            .Add(p => p.ContainedItems, [1])
+            .Add(p => p.OnChanged, (HashSet<int> v) => results.Add(v)));
+
+        // Act
+        cut.Render(ps => ps.Add(p => p.ContainedItems, [2, 3]));
+
+        // Assert
+        cut.FindAll(".fui-pickset-item").Select(i => i.FirstChild!.TextContent.Trim()).Should().BeEquivalentTo("Bob", "Carol");
+        results.Should().BeEmpty();
     }
 
     [Test]

@@ -49,7 +49,7 @@ Most inputs show the `fui-reminder` class while their value is older than `Compa
 
 ### Behaviour to be aware of
 
-- Except for `FormNumber` and `FormRadio`, inputs read their value parameter only once, in `OnInitialized`. Later changes from the parent are ignored. Re-create the component (for example with `@key`) to reset it.
+- Inputs follow their value parameter: when the parent passes a different value, the input shows it. This does not invoke `OnChanged`, and an unchanged parameter never overwrites what the user has entered. `FormPickSet` compares `ContainedItems` by contents. `FormComboBox` clears its text when the new value is not one of the options; `FormSelect` shows the first option. Other parameters, such as `Options` and `BracketCreatorDelegate`, are still only read once by `FormPickSet` and `FormNumberPickerDisplayOnly`.
 - `FormCheckbox`, `FormToggle`, `FormSelect`, `FormText`, `FormTextArea`, `FormNumberPicker` and `FormNumberPickerDisplayOnly` invoke `OnChanged` once during initialization with the initial value.
 - `FormCheckbox` counts its initialization as an update. Its reminder class therefore only appears when `ComparisonTimeStamp` is later than the moment the component was created.
 

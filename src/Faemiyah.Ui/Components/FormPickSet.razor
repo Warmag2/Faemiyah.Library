@@ -27,6 +27,7 @@
 {
     private DateTime _updateTimeStamp = DateTime.MinValue;
     private HashSet<string> _containedItemNames = [];
+    private HashSet<TItem> _lastContainedItems = [];
     private bool _displayAddDialog;
     private SortedDictionary<string, string> _sortedOptionsNameDict = [];
 
@@ -43,7 +44,8 @@
     public DateTime ComparisonTimeStamp { get; set; }
 
     /// <summary>
-    /// Initially contained items. Only read when the component is initialized.
+    /// The contained items. Changes from the parent are applied whenever the contents of the parameter change, without
+    /// invoking <see cref="OnChanged"/>.
     /// </summary>
     [Parameter]
     public HashSet<TItem> ContainedItems { get; set; } = [];
@@ -115,6 +117,23 @@
     protected override void OnInitialized()
     {
         _sortedOptionsNameDict = new SortedDictionary<string, string>(Options.ToDictionary(o => o.Key, o => o.Key));
-        _containedItemNames = Options.Where(o => ContainedItems.Contains(o.Value)).Select(o => o.Key).ToHashSet();
+        _lastContainedItems = [.. ContainedItems];
+        _containedItemNames = FindNames(ContainedItems);
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        // Compared by contents, because the parent may pass a new set with the same items on every render.
+        if (!_lastContainedItems.SetEquals(ContainedItems))
+        {
+            _lastContainedItems = [.. ContainedItems];
+            _containedItemNames = FindNames(ContainedItems);
+        }
+    }
+
+    private HashSet<string> FindNames(HashSet<TItem> items)
+    {
+        return Options.Where(o => items.Contains(o.Value)).Select(o => o.Key).ToHashSet();
     }
 }

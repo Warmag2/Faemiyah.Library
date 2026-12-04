@@ -8,10 +8,11 @@
 @code
 {
     private bool _checked;
+    private bool _lastChecked;
     private DateTime _updateTimeStamp = DateTime.MinValue;
 
     /// <summary>
-    /// Initial state. Only read when the component is initialized.
+    /// The state. Changes from the parent are applied whenever the parameter changes, without invoking <see cref="OnChanged"/>.
     /// </summary>
     [Parameter]
     public bool Checked { get; set; }
@@ -57,7 +58,18 @@
     /// <inheritdoc />
     protected override void OnInitialized()
     {
+        _lastChecked = Checked;
         CheckedInternal = Checked;
         _updateTimeStamp = DateTime.MinValue;
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (Checked != _lastChecked)
+        {
+            _lastChecked = Checked;
+            _checked = Checked;
+        }
     }
 }

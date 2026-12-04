@@ -5,11 +5,12 @@
 @code
 {
     private string? _selectedOption;
+    private string? _lastSelectedOption;
     private bool _erroneousInput;
     private DateTime _updateTimeStamp = DateTime.MinValue;
 
     /// <summary>
-    /// Initial text. Only read when the component is initialized.
+    /// The text. Changes from the parent are applied whenever the parameter changes, without invoking <see cref="OnChanged"/>.
     /// </summary>
     [Parameter]
     public string? SelectedOption { get; set; }
@@ -64,7 +65,19 @@
     /// <inheritdoc />
     protected override void OnInitialized()
     {
+        _lastSelectedOption = SelectedOption;
         SelectedOptionInternal = SelectedOption;
         _updateTimeStamp = DateTime.MinValue;
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (SelectedOption != _lastSelectedOption)
+        {
+            _lastSelectedOption = SelectedOption;
+            _selectedOption = SelectedOption;
+            _erroneousInput = false;
+        }
     }
 }

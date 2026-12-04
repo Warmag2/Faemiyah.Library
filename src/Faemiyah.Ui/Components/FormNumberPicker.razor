@@ -18,6 +18,7 @@
 @code
 {
     private int _selectedOption;
+    private int _lastSelectedOption;
     private bool _selectionBoxHidden = true;
     private IReadOnlyList<PickBracket> _options = [];
 
@@ -28,7 +29,7 @@
     public Func<IReadOnlyList<PickBracket>> BracketCreatorDelegate { get; set; } = () => [];
 
     /// <summary>
-    /// Initial value. Only read when the component is initialized.
+    /// The value. Changes from the parent are applied whenever the parameter changes, without invoking <see cref="OnChanged"/>.
     /// </summary>
     [Parameter]
     public int SelectedOption { get; set; }
@@ -108,7 +109,18 @@
     /// <inheritdoc />
     protected override void OnInitialized()
     {
+        _lastSelectedOption = SelectedOption;
         SelectedOptionInternal = SelectedOption;
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (SelectedOption != _lastSelectedOption)
+        {
+            _lastSelectedOption = SelectedOption;
+            _selectedOption = SelectedOption;
+        }
     }
 
     private void SelectOptionManual(int optionToSelect)
